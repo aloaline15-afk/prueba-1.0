@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dale Dale a la Piñata</title>
+<style>
+:root{--gold:#ffd45b;--gold2:#ffad24;--ink:#24152e;--panel:#281a37ee;--pink:#f45b9a;--mint:#62e0bd}
+*{box-sizing:border-box}body{margin:0;background:#140f25;color:#fff;font-family:system-ui,Segoe UI,sans-serif;overflow-x:hidden}
+button,input{font:inherit}button{cursor:pointer;border:1px solid #ffffff35;border-radius:13px;padding:11px 15px;color:#24152e;background:linear-gradient(135deg,#ffe68a,#ffb52e);font-weight:900;box-shadow:0 5px 0 #a85c16;transition:.12s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #a85c16}button.secondary{background:linear-gradient(135deg,#fff,#d8c9ed);box-shadow:0 5px 0 #78628d}
+button.active{outline:3px solid #fff;filter:brightness(1.15)}
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#170f28d9;border-bottom:1px solid #ffffff22}
+.brand{font-weight:1000;letter-spacing:.5px;color:var(--gold);font-size:clamp(18px,3vw,27px);text-shadow:0 3px #793d19}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1200px;margin:auto;padding:16px}
+#sceneWrap{height:min(47vh,440px);min-height:260px;position:relative;border:2px solid #ffffff26;border-radius:22px;overflow:hidden;background:linear-gradient(#523c78,#f49c65 72%,#4b965d);box-shadow:0 12px 35px #0008}
+#scene{width:100%;height:100%;display:block}
+.scene-label{position:absolute;left:16px;top:13px;font-weight:900;text-shadow:0 2px 4px #000;pointer-events:none}
+.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#170f28cc;padding:8px 14px;border-radius:99px;font-size:13px;white-space:nowrap}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.menu button{min-height:54px;font-size:15px}.menu button.primary{background:linear-gradient(135deg,#fff0a9,#ff9e29);font-size:18px}
+.panel{display:none;background:var(--panel);border:1px solid #ffffff28;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 30px #0005}
+.panel.show{display:block}.panel h2{margin:0 0 12px;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{background:#ffffff10;border:1px solid #ffffff25;border-radius:15px;padding:13px}
+.card h3{margin:0 0 7px;color:#ffe08a}.muted{color:#d3c9df;font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{padding:8px 12px}.stat{font-size:24px;font-weight:1000;color:#ffe08a}
+input[type=text],input[type=password],input[type=file]{width:100%;padding:11px;border-radius:10px;border:1px solid #ffffff40;background:#160f23;color:white;margin:6px 0 10px}
+input[type=range]{width:100%}label{display:block;margin:8px 0 3px}.notice{padding:10px;border-radius:12px;background:#ffffff12;margin:10px 0}
+.rank{color:#ffe08a;font-weight:900}.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0}
+.podium div{padding:12px 5px;border-radius:12px;background:linear-gradient(#ffffff20,#ffffff08);border:1px solid #ffffff30}
+footer{text-align:center;color:#b9abc9;font-size:12px;padding:20px}
+.modal{position:fixed;inset:0;background:#090611dd;display:none;place-items:center;z-index:10;padding:18px}.modal.show{display:grid}.modalbox{width:min(440px,100%);background:#332044;border:2px solid var(--gold);border-radius:20px;padding:20px;box-shadow:0 20px 70px #000}
+#profilePic{width:55px;height:55px;border-radius:50%;object-fit:cover;background:#fff2;border:2px solid var(--gold)}
+@media(min-width:800px){.menu{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">🐴 DALE DALE A LA PIÑATA</div><div class="top-actions"><button class="secondary" onclick="showPanel('top')">🏆 TOP GLOBAL</button><button class="secondary" onclick="showPanel('profile')">👤 Crear perfil</button></div></header>
+<main>
+<div id="sceneWrap"><canvas id="scene"></canvas><div class="scene-label">¡Fiesta mexicana!</div><div class="hint">Toca el caballo para hacerlo balancearse</div></div>
+<nav class="menu">
+<button class="primary" onclick="showPanel('play')">🎮 JUGAR</button><button onclick="showPanel('shop')">🛒 TIENDA</button><button onclick="showPanel('achievements')">🏅 LOGROS</button><button onclick="showPanel('inventory')">🎒 INVENTARIO</button><button onclick="showPanel('credits')">📜 CRÉDITOS</button><button onclick="showPanel('options')">⚙️ OPCIONES</button>
+</nav>
+
+<section id="play" class="panel show"><h2>🎮 Jugar</h2><div class="row"><div><div class="muted">Monedas</div><div class="stat" id="coins">0</div></div><div><div class="muted">Piñatas rotas</div><div class="stat" id="broken">0</div></div><div><div class="muted">Rango semanal</div><div class="stat rank" id="rank">Madera</div></div></div><div class="notice">Pulsa el botón para jugar una ronda de práctica. Cada golpe suma daño; al completar la barra ganas monedas de práctica.</div><div class="row"><button onclick="hitPinata()">🪅 ¡Dale a la piñata!</button><span>Daño: <b id="damage">1</b> · Progreso: <b id="progress">0</b>/20</span></div><div style="height:12px;background:#ffffff22;border-radius:20px;margin-top:12px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:linear-gradient(90deg,#62e0bd,#ffe36c);transition:width .2s"></div></div></section>
+
+<section id="shop" class="panel"><h2>🌮 Tienda de tacos y bates</h2><p class="muted">La madera es tu bate inicial. Al comprar otro bate, se equipa automáticamente.</p><div id="shopCards" class="cards"></div></section>
+<section id="achievements" class="panel"><h2>🏅 Logros y misiones</h2><div class="row"><b>Rango: <span id="rank2" class="rank">Madera</span></b><span id="missionCount">0/3 misiones</span></div><div id="missionList" class="cards"></div><div class="notice">Al subir de rango se desbloquea su marco de perfil. En esta demo las misiones se actualizan con tus partidas locales.</div></section>
+<section id="inventory" class="panel"><h2>🎒 Inventario</h2><div class="tabs"><button onclick="filterInventory('Bates')">Bates</button><button onclick="filterInventory('Accesorios')">Accesorios</button><button onclick="filterInventory('Sombreros')">Sombreros</button><button onclick="filterInventory('Efectos')">Efectos</button><button onclick="filterInventory('Objetos')">Objetos</button></div><div id="inventoryList" class="cards"></div></section>
+<section id="top" class="panel"><h2>🏆 TOP GLOBAL</h2><div class="tabs"><button onclick="showLeaderboard('coins')">🪙 Monedas</button><button onclick="showLeaderboard('broken')">🐴 Piñatas rotas</button><button onclick="showLeaderboard('weekly')">👑 Rango semanal</button></div><div id="leaderboard"></div><div class="notice muted">Demostración local: el TOP mundial real requiere un servidor y cuentas conectadas. La temporada semanal reinicia los rangos a Madera cada lunes; el historial debe conservarse en el servidor.</div></section>
+<section id="profile" class="panel"><h2>👤 Perfil</h2><div class="row"><img id="profilePic" alt="Foto de perfil"><div style="flex:1"><b id="profileName">Invitado</b><div class="muted">Marco: <span id="frameName">Madera</span></div></div></div><label>Nombre de usuario</label><input id="username" type="text" maxlength="20" placeholder="Elige tu nombre"><label>Contraseña (demo: no se guarda ni se envía)</label><input id="password" type="password" placeholder="No introduzcas una contraseña real"><label>Foto de perfil</label><input id="photo" type="file" accept="image/*"><button onclick="saveProfile()">Guardar perfil</button><p class="muted">Esta versión no crea cuentas seguras ni sube fotos a internet.</p></section>
+<section id="options" class="panel"><h2>⚙️ Opciones</h2><label>Volumen de música: <span id="volLabel">50%</span></label><input id="volume" type="range" min="0" max="100" value="50" oninput="volLabel.textContent=this.value+'%'"><label><input id="animations" type="checkbox" checked> Activar animaciones</label><label><input id="sounds" type="checkbox" checked> Activar sonidos</label><p class="muted">La música oficial se añadirá cuando tengamos una pista con permiso de uso.</p></section>
+<section id="credits" class="panel"><h2>📜 Créditos</h2><div class="cards"><div class="card"><h3>DESARROLLADOR</h3>Alioaline</div><div class="card"><h3>GRUPO</h3>Fuerza para aprobar</div></div></section>
+<section id="codes" class="panel"><h2>🎟️ Códigos</h2><p class="muted">Pista: Color favorito</p><input id="codeInput" type="text" placeholder="Escribe tu código"><button onclick="redeemCode()">CANJEAR</button><p id="codeMessage"></p></section>
+</main>
+<footer>Prototipo inicial · Dale Dale a la Piñata · Progreso guardado únicamente en este navegador</footer>
+<div id="giftModal" class="modal"><div class="modalbox"><h2>🎁 Regalo del creador</h2><p>El creador Alioaline te depositó 150 monedas. ¿Lo aceptas?</p><div class="row"><button onclick="gift(true)">Aceptar</button><button class="secondary" onclick="gift(false)">Rechazar</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const bats=[{name:'Madera',damage:1,price:0},{name:'Piedra',damage:3,price:100},{name:'Hierro',damage:5,price:300},{name:'Oro',damage:8,price:500},{name:'Diamante',damage:12,price:700},{name:'Rubí',damage:18,price:1500},{name:'Arcoíris',damage:50,price:null}];
+const ranks=['Madera','Piedra','Bronce','Plata','Oro','Rubí','Diamante','Leyenda'];
+const needed=[3,4,5,6,7,8,9,10];
+let state=JSON.parse(localStorage.getItem('ddd_state')||'null')||{coins:0,broken:0,damage:1,bat:'Madera',owned:['Madera'],rankIndex:0,missionProgress:0,weeklyKey:'',gift:null,codeUsed:false,name:'Invitado',photo:'',hits:0};
+function save(){localStorage.setItem('ddd_state',JSON.stringify(state));render()}
+function render(){ $('coins').textContent=state.coins;$('broken').textContent=state.broken;$('rank').textContent=ranks[state.rankIndex];$('rank2').textContent=ranks[state.rankIndex];$('damage').textContent=state.damage;$('progress').textContent=state.hits%20;$('bar').style.width=(state.hits%20/20*100)+'%';$('profileName').textContent=state.name;$('frameName').textContent=ranks[state.rankIndex];$('profilePic').src=state.photo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="100%" height="100%" fill="#604a75"/><text x="50%" y="58%" text-anchor="middle" font-size="32">👤</text></svg>');renderShop();renderMissions();renderInventory()}
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');if(id==='top')showLeaderboard('coins');if(id==='codes'){}window.scrollTo({top:0,behavior:'smooth'})}
+function renderShop(){$('shopCards').innerHTML=bats.filter(b=>b.name!=='Madera'&&b.name!=='Arcoíris').map(b=>`<div class="card"><h3>${b.name}</h3><p>Daño: ${b.damage}</p><p>Precio: ${b.price} monedas</p><button onclick="buyBat('${b.name}')">${state.owned.includes(b.name)?(state.bat===b.name?'Equipado':'Equipar'):'Comprar'}</button></div>`).join('')}
+function buyBat(name){let b=bats.find(x=>x.name===name);if(state.owned.includes(name)){state.bat=name;state.damage=b.damage;save();return}if(state.coins<b.price){alert('No tienes suficientes monedas.');return}if(!confirm(`¿Comprar ${name} por ${b.price} monedas?`))return;state.coins-=b.price;state.owned.push(name);state.bat=name;state.damage=b.damage;save()}
+function hitPinata(){state.hits++;if(state.hits%20===0){state.broken++;state.coins+=20;state.missionProgress++;if(state.missionProgress>=needed[state.rankIndex]){if(state.rankIndex<7){state.rankIndex++;state.missionProgress=0;alert('¡AVANZASTE OTRO RANGO! '+ranks[state.rankIndex])}else alert('¡NIVEL MÁXIMO!')}}save();swingHorse()}
+function renderMissions(){let tasks=['Golpea la piñata y completa una ronda','Rompe 2 piñatas','Consigue monedas jugando','Completa otra ronda','Prueba un bate diferente','Sigue jugando para subir de rango','Rompe 5 piñatas','Consigue 100 monedas','Completa 10 rondas','Alcanza tu siguiente meta'];let count=needed[state.rankIndex];$('missionCount').textContent=state.missionProgress+'/'+count+' misiones';$('missionList').innerHTML=tasks.slice(0,count).map((t,i)=>`<div class="card"><h3>Misión ${i+1}</h3>${t}<p class="muted">${i<state.missionProgress?'Completada':'Pendiente'}</p></div>`).join('')}
+function filterInventory(cat){let items=cat==='Bates'?state.owned:[];$('inventoryList').innerHTML=items.length?items.map(n=>`<div class="card"><h3>${n}</h3><p>${bats.find(b=>b.name===n)?.damage||0} de daño</p><button onclick="equip('${n}')">${state.bat===n?'Equipado':'Equipar'}</button></div>`).join(''):`<div class="card"><h3>${cat}</h3><p class="muted">Todavía no tienes objetos en esta categoría.</p></div>`}
+function renderInventory(){filterInventory('Bates')}
+function equip(n){let b=bats.find(x=>x.name===n);if(!b)return;state.bat=n;state.damage=b.damage;save()}
+function showLeaderboard(type){let title=type==='coins'?'Monedas':type==='broken'?'Piñatas rotas':'Rango semanal';let val=type==='coins'?state.coins:type==='broken'?state.broken:ranks[state.rankIndex];$('leaderboard').innerHTML=`<div class="podium"><div>🥈<br>2.º lugar<br>Jugador demo</div><div>🥇<br>1.º lugar<br>${escapeHtml(state.name)}<br><b>${val}</b></div><div>🥉<br>3.º lugar<br>Jugador demo</div></div><h3>Clasificación: ${title}</h3><div class="card">1. ${escapeHtml(state.name)} — ${val}</div><p class="muted">Los demás puestos aparecerán cuando exista un servidor global.</p>`}
+function redeemCode(){let c=$('codeInput').value.trim();if(c==='azulsk'&&!state.codeUsed){state.codeUsed=true;state.owned.push('Arcoíris');state.bat='Arcoíris';state.damage=50;$('codeMessage').textContent='¡Código correcto! Desbloqueaste el bate Arcoíris (50 de daño).';save()}else $('codeMessage').textContent='Código incorrecto o ya utilizado.'}
+function saveProfile(){let n=$('username').value.trim();if(n)state.name=n;let f=$('photo').files[0];if(f){let r=new FileReader();r.onload=()=>{state.photo=r.result;save()};r.readAsDataURL(f)}else save()}
+function gift(accept){if(accept&&state.gift===null){state.coins+=150;state.gift='accepted'}else if(state.gift===null)state.gift='rejected';$('giftModal').classList.remove('show');save()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function checkWeek(){let d=new Date(),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));let key=m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate();if(state.weeklyKey&&state.weeklyKey!==key){state.rankIndex=0;state.missionProgress=0}state.weeklyKey=key;save()}
+if(state.gift===null)$('giftModal').classList.add('show');
+checkWeek();render();showPanel('play');
+$('codes').insertAdjacentHTML('beforeend','');document.querySelector('.menu').insertAdjacentHTML('beforeend','<button onclick="showPanel(&quot;codes&quot;)">🎟️ CÓDIGOS</button>');
+// Escena 3D sencilla con Three.js: piñata de caballo estilizada hecha con primitivas.
+let renderer,scene,camera,horse,pivot,rope;
+function init3D(){if(!window.THREE)return;const canvas=$('scene'),w=canvas.clientWidth,h=canvas.clientHeight;renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(42,w/h,.1,100);camera.position.set(0,2.2,7);scene.add(new THREE.HemisphereLight(0xffffff,0x8b5472,2));let light=new THREE.DirectionalLight(0xffe3ad,2.5);light.position.set(-3,6,5);scene.add(light);
+let floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x5d9b55,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.25;scene.add(floor);
+let pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,4,12),new THREE.MeshStandardMaterial({color:0x8a4b27}));pole.position.set(-2.7,.7,0);scene.add(pole);let arm=new THREE.Mesh(new THREE.BoxGeometry(3.2,.12,.12),new THREE.MeshStandardMaterial({color:0x9b5c31}));arm.position.set(-1.2,2.55,0);scene.add(arm);
+pivot=new THREE.Group();pivot.position.set(.2,1.25,0);scene.add(pivot);rope=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.25,8),new THREE.MeshStandardMaterial({color:0xf4e5c6}));rope.position.y=.62;pivot.add(rope);
+horse=new THREE.Group();pivot.add(horse);const bodymat=new THREE.MeshStandardMaterial({color:0xe94f9d,roughness:.7});const goldmat=new THREE.MeshStandardMaterial({color:0xffd34f,metalness:.25,roughness:.4});const body=new THREE.Mesh(new THREE.BoxGeometry(1.55,.72,.55),bodymat);body.position.y=-.15;horse.add(body);
+const neck=new THREE.Mesh(new THREE.BoxGeometry(.42,.95,.45),bodymat);neck.position.set(.62,.35,0);neck.rotation.z=-.3;horse.add(neck);const head=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.48),bodymat);head.position.set(.86,.72,0);horse.add(head);
+for(let x of [-.48,.48]){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.65,8),goldmat);leg.position.set(x,-.78,0);horse.add(leg)}
+let mane=new THREE.Mesh(new THREE.ConeGeometry(.25,.7,6),goldmat);mane.position.set(.53,.88,0);mane.rotation.z=-.5;horse.add(mane);let ear=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,5),goldmat);ear.position.set(.78,1.02,.12);horse.add(ear);
+for(let i=0;i<3;i++){let stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.74,.58),goldmat);stripe.position.set(-.48+i*.48,-.15,.01);horse.add(stripe)}
+let eye=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0x24152e}));eye.position.set(1.04,.77,.25);horse.add(eye);
+const star=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,20),goldmat);star.position.set(-.05,.3,.32);horse.add(star);
+canvas.addEventListener('pointerdown',()=>swingHorse());function resize(){let ww=canvas.clientWidth,hh=canvas.clientHeight;renderer.setSize(ww,hh,false);camera.aspect=ww/hh;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);function loop(t){requestAnimationFrame(loop);if(pivot){pivot.rotation.z+=(0-pivot.rotation.z)*.04;pivot.rotation.z+=Math.sin(t*.001)*.001}renderer.render(scene,camera)}requestAnimationFrame(loop)}
+let swing=0;function swingHorse(){if(!pivot)return;swing=state.damage*.008;let start=performance.now();function anim(now){let p=Math.min((now-start)/650,1);pivot.rotation.z=Math.sin(p*Math.PI*3)*swing*(1-p);if(p<1)requestAnimationFrame(anim)}requestAnimationFrame(anim)}
+init3D();
+</script>
+</body></html>
